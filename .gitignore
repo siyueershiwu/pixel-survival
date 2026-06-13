@@ -1,0 +1,26 @@
+# Claude 本地配置
+.claude/
+
+# OS / 编辑器
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node (如未来引入)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+
+# Python (本地 http server)
+__pycache__/
+*.pyc
+
+# 测试产物
+verify*.js
+n*.png
+debug-spawn.js

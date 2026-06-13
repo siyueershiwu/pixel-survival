@@ -1,0 +1,272 @@
+/* ===== 像素生存 - 暖调卡通风 ===== */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  /* 暖奶油背景 */
+  background: linear-gradient(180deg, #fff3e0 0%, #ffe6c0 100%);
+  color: #5a3a1c;
+  font-family: "Courier New", "Consolas", "Microsoft YaHei", monospace;
+  min-height: 100vh;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  -webkit-font-smoothing: none;
+}
+
+#game-wrap {
+  max-width: 1200px;
+  margin: 16px auto;
+  padding: 12px;
+  text-align: center;
+}
+
+#title-bar {
+  margin-bottom: 12px;
+  padding: 10px;
+  border: 4px solid #c47a3f;
+  background: #ffe9c4;
+  box-shadow: 0 0 0 4px #fff3e0, 0 0 0 8px #c47a3f;
+}
+
+#title-bar h1 {
+  font-size: 28px;
+  letter-spacing: 4px;
+  color: #d25c1e;
+  text-shadow: 2px 2px 0 #ffe9c4, 4px 4px 0 #c47a3f;
+  margin-bottom: 4px;
+}
+
+#title-bar .hint {
+  font-size: 12px;
+  color: #8a5a3a;
+  letter-spacing: 1px;
+}
+
+#game-container {
+  position: relative;
+  display: inline-block;
+  border: 6px solid #c47a3f;
+  background: #fff3e0;
+  box-shadow: 0 0 0 4px #fff3e0, 0 0 0 10px #c47a3f;
+}
+
+#game {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  background: #fff3e0;
+}
+
+#hud {
+  /* 改到画布下方, 不再遮挡游戏区, 也不与 BOSS 血条叠在一起 */
+  position: relative;
+  margin: 8px auto 0;
+  max-width: 1080px;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 10px 14px;
+  background: #fff8eb;
+  border: 3px solid #d25c1e;
+  box-shadow: 0 0 0 3px #ffe9c4, 0 0 0 6px #d25c1e;
+  font-size: 12px;
+  letter-spacing: 1px;
+  user-select: none;
+  color: #5a3a1c;
+  align-items: center;
+  justify-content: center;
+}
+  font-size: 12px;
+  letter-spacing: 1px;
+  pointer-events: none;
+  user-select: none;
+  color: #5a3a1c;
+}
+
+.hud-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.hud-row.small {
+  font-size: 11px;
+  opacity: 0.9;
+}
+
+.hud-label {
+  color: #d25c1e;
+  min-width: 36px;
+}
+
+.hud-val {
+  color: #6a4a2c;
+}
+
+.hp-bar, .xp-bar {
+  width: 110px;
+  height: 10px;
+  background: #f4d8a8;
+  border: 1px solid #c47a3f;
+  position: relative;
+  overflow: hidden;
+}
+
+#hp-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff6f6f, #ffa07a);
+  transition: width 0.15s;
+}
+
+#xp-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #6dd1b3, #a8e6cf);
+  transition: width 0.15s;
+}
+
+/* ===== 模态框 ===== */
+.modal {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 243, 224, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  padding: 20px;
+}
+
+.modal.hidden {
+  display: none;
+}
+
+.modal-inner {
+  background: #fff8eb;
+  border: 4px solid #d25c1e;
+  box-shadow: 0 0 0 4px #ffe9c4, 0 0 0 8px #d25c1e;
+  padding: 20px 24px;
+  max-width: 520px;
+  width: 100%;
+}
+
+.modal-title {
+  font-size: 24px;
+  color: #d25c1e;
+  text-shadow: 2px 2px 0 #ffe9c4;
+  text-align: center;
+  margin-bottom: 6px;
+  letter-spacing: 4px;
+}
+
+.modal-sub {
+  text-align: center;
+  font-size: 12px;
+  color: #8a5a3a;
+  margin-bottom: 14px;
+  letter-spacing: 1px;
+}
+
+.rules {
+  list-style: none;
+  font-size: 12px;
+  color: #5a3a1c;
+  text-align: left;
+  margin: 0 auto 16px;
+  max-width: 360px;
+  line-height: 1.8;
+}
+
+.rules li::before {
+  content: "▸ ";
+  color: #d25c1e;
+}
+
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.choice {
+  background: #fff3e0;
+  border: 3px solid #c47a3f;
+  color: #5a3a1c;
+  padding: 12px 10px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  letter-spacing: 1px;
+  transition: transform 0.08s, border-color 0.08s, background 0.08s;
+  image-rendering: pixelated;
+}
+
+.choice:hover {
+  background: #ffe9c4;
+  border-color: #d25c1e;
+  transform: translate(-1px, -1px);
+}
+
+.choice:active {
+  transform: translate(1px, 1px);
+}
+
+.choice .c-title {
+  display: block;
+  color: #d25c1e;
+  font-size: 14px;
+  margin-bottom: 4px;
+  font-weight: bold;
+}
+
+.choice .c-desc {
+  display: block;
+  font-size: 11px;
+  color: #8a5a3a;
+  line-height: 1.4;
+}
+
+.choice.weapon {
+  border-color: #6dd1b3;
+  background: #e8f7f0;
+}
+
+.choice.weapon .c-title {
+  color: #2a8a6c;
+}
+
+.btn {
+  display: block;
+  margin: 8px auto 0;
+  background: #d25c1e;
+  color: #fff8eb;
+  border: 3px solid #5a3a1c;
+  padding: 10px 28px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 4px;
+  cursor: pointer;
+  box-shadow: 4px 4px 0 #5a3a1c;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+.btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 #5a3a1c;
+  background: #e07332;
+}
+
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #5a3a1c;
+}
